@@ -1,3 +1,5 @@
+import warnings
+
 import pandas as pd
 from statsmodels.tsa.seasonal import seasonal_decompose
 from statsmodels.tsa.stattools import adfuller
@@ -5,7 +7,9 @@ from typing import Dict, Any
 
 def analyze_stationarity(df: pd.DataFrame) -> Dict[str, Any]:
     """Executes Augmented Dickey-Fuller (ADF) test to evaluate stationarity."""
-    result = adfuller(df["y"].dropna())
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", FutureWarning)  # statsmodels return-type deprecation notice
+        result = adfuller(df["y"].dropna())
     
     adf_statistic = float(result[0])
     p_value = float(result[1])
