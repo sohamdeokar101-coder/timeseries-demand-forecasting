@@ -1,5 +1,8 @@
 # 📈 Time-Series Demand Forecasting Model
 
+[![CI](https://github.com/sohamdeokar101-coder/timeseries-demand-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/sohamdeokar101-coder/timeseries-demand-forecasting/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+
 [![Standard Readme Compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg?style=flat-square)](https://www.python.org/downloads/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.4+-orange.svg?style=flat-square)](https://scikit-learn.org/)
@@ -89,4 +92,19 @@ The forecasting engine executes via main.py and displays individual product metr
 │ 2026-08-03 │ Siemens iQ500 Washing Machine     │                  888.25 │       880.07 │       896.44 │
 └────────────┴───────────────────────────────────┴─────────────────────────┴──────────────┴──────────────┘
 
+---
 
+## 🧪 Development
+
+```bash
+pip install ruff pytest
+ruff check .      # lint
+ruff format .     # auto-format
+pytest            # run the test suite
+```
+
+Every push and pull request runs the same checks in GitHub Actions (`.github/workflows/ci.yml`).
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
