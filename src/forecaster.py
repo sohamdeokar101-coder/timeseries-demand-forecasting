@@ -6,22 +6,31 @@ forecast window. Prediction intervals come from errors on a separate
 validation window, not from the test set, and their real coverage on the
 test window is reported.
 """
-from typing import Any, Dict, List, Tuple
+
+from typing import Any
 
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_percentage_error, mean_squared_error
 
-FEATURE_COLS = ["day_of_week", "month", "day_of_year", "lag_1", "lag_7", "rolling_mean_7", "rolling_std_7"]
+FEATURE_COLS = [
+    "day_of_week",
+    "month",
+    "day_of_year",
+    "lag_1",
+    "lag_7",
+    "rolling_mean_7",
+    "rolling_std_7",
+]
 Z_95 = 1.96
 
 
-def _calendar_features(ds: pd.Timestamp) -> Dict[str, int]:
+def _calendar_features(ds: pd.Timestamp) -> dict[str, int]:
     return {"day_of_week": ds.day_of_week, "month": ds.month, "day_of_year": ds.day_of_year}
 
 
-def _lag_features(history: List[float]) -> Dict[str, float]:
+def _lag_features(history: list[float]) -> dict[str, float]:
     last7 = np.asarray(history[-7:], dtype=float)
     return {
         "lag_1": history[-1],
@@ -47,7 +56,9 @@ def create_product_lag_features(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True).dropna().reset_index(drop=True)
 
 
-def recursive_forecast(model: RandomForestRegressor, history: List[float], dates: pd.Series) -> np.ndarray:
+def recursive_forecast(
+    model: RandomForestRegressor, history: list[float], dates: pd.Series
+) -> np.ndarray:
     """Forecasts each date in turn, feeding predictions back in as lags."""
     hist = list(history)
     preds = []
@@ -59,7 +70,7 @@ def recursive_forecast(model: RandomForestRegressor, history: List[float], dates
     return np.asarray(preds)
 
 
-def seasonal_naive(history: List[float], horizon: int) -> np.ndarray:
+def seasonal_naive(history: list[float], horizon: int) -> np.ndarray:
     """Baseline: repeat the last observed week."""
     last_week = np.asarray(history[-7:], dtype=float)
     return np.resize(last_week, horizon)
@@ -73,7 +84,7 @@ def _fit(train: pd.DataFrame) -> RandomForestRegressor:
 
 def train_and_forecast_by_product(
     df: pd.DataFrame, forecast_horizon_days: int = 30
-) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Trains one model per product and evaluates a recursive forecast on the last `forecast_horizon_days`.
 
     Split per product (oldest to newest): train | validation (horizon days) | test (horizon days).
@@ -88,7 +99,9 @@ def train_and_forecast_by_product(
     for product, p in featured.groupby("product_name"):
         p = p.sort_values("ds").reset_index(drop=True)
         if len(p) < 3 * h:
-            raise ValueError(f"{product}: need at least {3 * h} rows after feature creation, got {len(p)}")
+            raise ValueError(
+                f"{product}: need at least {3 * h} rows after feature creation, got {len(p)}"
+            )
         train, val, test = p.iloc[: -2 * h], p.iloc[-2 * h : -h], p.iloc[-h:]
 
         # 1. Interval width from validation errors (never touches the test window)
@@ -120,7 +133,9 @@ def train_and_forecast_by_product(
             "rmse": round(float(np.sqrt(mean_squared_error(y_true, pred))), 2),
             "mape_pct": round(float(mape), 2),
             "baseline_mape_pct": round(float(base_mape), 2),
-            "interval_coverage_pct": round(float(np.mean((y_true >= lower) & (y_true <= upper)) * 100), 1),
+            "interval_coverage_pct": round(
+                float(np.mean((y_true >= lower) & (y_true <= upper)) * 100), 1
+            ),
         }
 
     return pd.concat(results, ignore_index=True), metrics

@@ -22,12 +22,20 @@ def print_stationarity(df):
     table.add_column("Stationary (p < 0.05)", justify="center")
     for product, g in df.groupby("product_name"):
         r = analyze_stationarity(g.sort_values("ds"))
-        table.add_row(product, f"{r['adf_statistic']:.3f}", f"{r['p_value']:.4f}", "yes" if r["is_stationary"] else "no")
+        table.add_row(
+            product,
+            f"{r['adf_statistic']:.3f}",
+            f"{r['p_value']:.4f}",
+            "yes" if r["is_stationary"] else "no",
+        )
     console.print(table)
 
 
 def print_metrics(metrics):
-    table = Table(title=f"{HORIZON_DAYS}-day recursive forecast vs seasonal-naive baseline (test window)", header_style="bold")
+    table = Table(
+        title=f"{HORIZON_DAYS}-day recursive forecast vs seasonal-naive baseline (test window)",
+        header_style="bold",
+    )
     table.add_column("Product")
     table.add_column("RMSE (units)", justify="right")
     table.add_column("MAPE model", justify="right")
@@ -51,8 +59,12 @@ def print_forecast_sample(forecast_df):
     sample = forecast_df.groupby("product_name").head(3).sort_values(["product_name", "ds"])
     for _, r in sample.iterrows():
         table.add_row(
-            r["ds"].strftime("%Y-%m-%d"), r["product_name"], f"{r['y']:,.1f}",
-            f"{r['forecast_demand']:,.1f}", f"{r['lower_95']:,.1f}", f"{r['upper_95']:,.1f}",
+            r["ds"].strftime("%Y-%m-%d"),
+            r["product_name"],
+            f"{r['y']:,.1f}",
+            f"{r['forecast_demand']:,.1f}",
+            f"{r['lower_95']:,.1f}",
+            f"{r['upper_95']:,.1f}",
         )
     console.print(table)
 

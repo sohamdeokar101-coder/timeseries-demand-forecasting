@@ -1,7 +1,6 @@
 # Time-series demand forecasting
 
-[![tests](https://github.com/sohamdeokar101-coder/timeseries-demand-forecasting/actions/workflows/tests.yml/badge.svg)](https://github.com/sohamdeokar101-coder/timeseries-demand-forecasting/actions/workflows/tests.yml)
-![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg)
+[![CI](https://github.com/sohamdeokar101-coder/timeseries-demand-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/sohamdeokar101-coder/timeseries-demand-forecasting/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 A per-product daily demand forecasting pipeline. It checks stationarity with the Augmented Dickey-Fuller test, builds lag and calendar features, trains one Random Forest per product, and produces a **30-day recursive forecast with 95% prediction intervals**. Every model is compared against a seasonal-naive baseline.
 
@@ -41,7 +40,7 @@ src/data_loader.py     synthetic data generator and CSV loader
 src/decomposition.py   ADF test and seasonal decomposition
 src/forecaster.py      features, recursive forecast, baseline, intervals, metrics
 main.py                runs the pipeline and prints the tables above
-tests/                 pytest suite (runs in GitHub Actions)
+tests/                 pytest suite (runs with ruff lint in GitHub Actions)
 ```
 
 ## Run it
@@ -60,3 +59,16 @@ python -m pytest -q
 - Replace the synthetic series with real demand data, for example German electricity load from [SMARD](https://www.smard.de/en/downloadcenter/download-market-data).
 - Add a detrending step or a gradient boosting model with a trend feature, so forecasts can extrapolate a rising trend.
 - Use rolling-origin backtesting over several windows instead of a single test window.
+
+## Development
+
+```bash
+pip install ruff pytest
+ruff check .      # lint
+ruff format .     # auto-format
+pytest            # tests
+```
+
+## License
+
+Released under the [MIT License](LICENSE).
