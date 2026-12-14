@@ -1,3 +1,4 @@
+import warnings
 from typing import Any
 
 import pandas as pd
@@ -7,7 +8,9 @@ from statsmodels.tsa.stattools import adfuller
 
 def analyze_stationarity(df: pd.DataFrame) -> dict[str, Any]:
     """Executes Augmented Dickey-Fuller (ADF) test to evaluate stationarity."""
-    result = adfuller(df["y"].dropna())
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", FutureWarning)  # statsmodels return-type deprecation notice
+        result = adfuller(df["y"].dropna())
 
     adf_statistic = float(result[0])
     p_value = float(result[1])
